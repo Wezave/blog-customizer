@@ -1,4 +1,4 @@
-import { CSSProperties, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
 import { Select } from 'src/ui/select/Select';
@@ -12,26 +12,44 @@ import {
 	backgroundColors,
 	contentWidthArr,
 } from 'src/constants/articleProps';
-import type { OptionType } from 'src/constants/articleProps';
+import type { ArticleStateType, OptionType } from 'src/constants/articleProps';
 import { Separator } from 'src/ui/separator';
 
 type PropsParameters = {
-	onApply: (props: CSSProperties) => void;
+	appliedParams: ArticleStateType;
+	onApply: (params: ArticleStateType) => void;
 };
 
-export const ArticleParamsForm = ({ onApply }: PropsParameters) => {
+export const ArticleParamsForm = ({
+	appliedParams,
+	onApply,
+}: PropsParameters) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [selectedFont, setSelectedFont] = useState<OptionType>(
-		defaultArticleState.fontFamilyOption
+		appliedParams.fontFamilyOption
 	);
-	const [fontSize, setFontSize] = useState<OptionType>(fontSizeOptions[0]);
-	const [fontColor, setFontColor] = useState<OptionType>(fontColors[0]);
+	const [fontSize, setFontSize] = useState<OptionType>(
+		appliedParams.fontSizeOption
+	);
+	const [fontColor, setFontColor] = useState<OptionType>(
+		appliedParams.fontColor
+	);
 	const [backgroundColor, setBackgroundColor] = useState<OptionType>(
-		backgroundColors[0]
+		appliedParams.backgroundColor
 	);
 	const [contentWidth, setContentWidth] = useState<OptionType>(
-		contentWidthArr[0]
+		appliedParams.contentWidth
 	);
+
+	useEffect(() => {
+		if (!isOpen) {
+			setSelectedFont(appliedParams.fontFamilyOption);
+			setFontSize(appliedParams.fontSizeOption);
+			setFontColor(appliedParams.fontColor);
+			setBackgroundColor(appliedParams.backgroundColor);
+			setContentWidth(appliedParams.contentWidth);
+		}
+	}, [isOpen, appliedParams]);
 
 	const handleReset = () => {
 		setSelectedFont(defaultArticleState.fontFamilyOption);
@@ -44,17 +62,13 @@ export const ArticleParamsForm = ({ onApply }: PropsParameters) => {
 	const handleApply = (e: React.FormEvent) => {
 		e.preventDefault();
 		onApply({
-			'--font-family': selectedFont.value,
-			'--font-size': fontSize.value,
-			'--font-color': fontColor.value,
-			'--bg-color': backgroundColor.value,
-			'--container-width': contentWidth.value,
-		} as CSSProperties);
+			fontFamilyOption: selectedFont,
+			fontSizeOption: fontSize,
+			fontColor: fontColor,
+			backgroundColor: backgroundColor,
+			contentWidth: contentWidth,
+		});
 	};
-
-	useEffect(() => {
-		handleReset();
-	}, [isOpen === false]);
 
 	return (
 		<>
