@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
 import { Select } from 'src/ui/select/Select';
 import { RadioGroup } from 'src/ui/radio-group/RadioGroup';
+import { Separator } from 'src/ui/separator';
 import styles from './ArticleParamsForm.module.scss';
 import {
 	fontFamilyOptions,
@@ -13,7 +14,6 @@ import {
 	contentWidthArr,
 } from 'src/constants/articleProps';
 import type { ArticleStateType, OptionType } from 'src/constants/articleProps';
-import { Separator } from 'src/ui/separator';
 
 type PropsParameters = {
 	appliedParams: ArticleStateType;
@@ -25,6 +25,7 @@ export const ArticleParamsForm = ({
 	onApply,
 }: PropsParameters) => {
 	const [isOpen, setIsOpen] = useState(false);
+
 	const [selectedFont, setSelectedFont] = useState<OptionType>(
 		appliedParams.fontFamilyOption
 	);
@@ -41,6 +42,37 @@ export const ArticleParamsForm = ({
 		appliedParams.contentWidth
 	);
 
+	const sidebarRef = useRef<HTMLElement>(null);
+	const arrowRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		setSelectedFont(appliedParams.fontFamilyOption);
+		setFontSize(appliedParams.fontSizeOption);
+		setFontColor(appliedParams.fontColor);
+		setBackgroundColor(appliedParams.backgroundColor);
+		setContentWidth(appliedParams.contentWidth);
+	}, [appliedParams]);
+
+	useEffect(() => {
+		if (!isOpen) return;
+
+		const handleClickOutside = (event: MouseEvent) => {
+			const target = event.target as Node;
+			if (
+				sidebarRef.current?.contains(target) ||
+				arrowRef.current?.contains(target)
+			) {
+				return;
+			}
+			setIsOpen(false);
+		};
+		document.addEventListener('click', handleClickOutside);
+
+		return () => {
+			document.removeEventListener('click', handleClickOutside);
+		};
+	}, [isOpen]);
+
 	useEffect(() => {
 		if (!isOpen) {
 			setSelectedFont(appliedParams.fontFamilyOption);
@@ -51,14 +83,6 @@ export const ArticleParamsForm = ({
 		}
 	}, [isOpen, appliedParams]);
 
-	const handleReset = () => {
-		setSelectedFont(defaultArticleState.fontFamilyOption);
-		setFontSize(defaultArticleState.fontSizeOption);
-		setFontColor(defaultArticleState.fontColor);
-		setBackgroundColor(defaultArticleState.backgroundColor);
-		setContentWidth(defaultArticleState.contentWidth);
-	};
-
 	const handleApply = (e: React.FormEvent) => {
 		e.preventDefault();
 		onApply({
@@ -68,16 +92,37 @@ export const ArticleParamsForm = ({
 			backgroundColor: backgroundColor,
 			contentWidth: contentWidth,
 		});
+		// setIsOpen(false); — закрытие сайдабра при применении стилей
+	};
+
+	const handleReset = () => {
+		setSelectedFont(defaultArticleState.fontFamilyOption);
+		setFontSize(defaultArticleState.fontSizeOption);
+		setFontColor(defaultArticleState.fontColor);
+		setBackgroundColor(defaultArticleState.backgroundColor);
+		setContentWidth(defaultArticleState.contentWidth);
+
+		onApply({
+			fontFamilyOption: defaultArticleState.fontFamilyOption,
+			fontSizeOption: defaultArticleState.fontSizeOption,
+			fontColor: defaultArticleState.fontColor,
+			backgroundColor: defaultArticleState.backgroundColor,
+			contentWidth: defaultArticleState.contentWidth,
+		});
 	};
 
 	return (
 		<>
-			<ArrowButton isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />
+			<div ref={arrowRef}>
+				{' '}
+				{/* чтобы не закрывалось при нажатии на стрелку, когда сайдбар еще не открыт */}
+				<ArrowButton isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />
+			</div>
+
 			{isOpen && (
 				<aside
-					className={`${styles.container} ${
-						isOpen ? styles.container_open : ''
-					}`}>
+					ref={sidebarRef}
+					className={`${styles.container} ${styles.container_open}`}>
 					<form className={styles.form} onSubmit={handleApply}>
 						<h1 className={styles.formTitle}>Задайте параметры</h1>
 
