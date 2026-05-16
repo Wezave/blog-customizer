@@ -7,25 +7,23 @@ import clsx from 'clsx';
 export type OnClick = () => void;
 
 type ArrowButtonProps = {
-	isSidebarOpen: boolean;
+	isOpen: boolean;
 	onClick: OnClick;
 };
 
-export const ArrowButton = ({ isSidebarOpen, onClick }: ArrowButtonProps) => {
+export const ArrowButton = ({ isOpen, onClick }: ArrowButtonProps) => {
 	return (
 		/* Не забываем указаывать role и aria-label атрибуты для интерактивных элементов */
 		<div
 			role='button'
 			aria-label='Открыть/Закрыть форму параметров статьи'
 			tabIndex={0}
-			className={clsx(styles.container, {
-				[styles.container_open]: isSidebarOpen,
-			})}
+			className={clsx(styles.container, { [styles.container_open]: isOpen })}
 			onClick={onClick}>
 			<img
 				src={arrow}
 				alt='иконка стрелочки'
-				className={clsx(styles.arrow, { [styles.arrow_open]: isSidebarOpen })}
+				className={clsx(styles.arrow, { [styles.arrow_open]: isOpen })}
 			/>
 		</div>
 	);
