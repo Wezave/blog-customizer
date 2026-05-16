@@ -13,13 +13,8 @@ type Story = StoryObj<typeof ArrowButton>;
 export const ArrowButtonStory: Story = {
 	render: () =>
 		createElement(() => {
-			const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+			const [isOpen, setIsOpen] = useState(false);
 
-			return (
-				<ArrowButton
-					isSidebarOpen={isSidebarOpen}
-					onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-				/>
-			);
+			return <ArrowButton isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />;
 		}),
 };
